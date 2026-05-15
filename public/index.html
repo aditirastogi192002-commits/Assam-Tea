@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ASSAM TEA — Ancient Ritual, Modern Cup</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    /* ── RESET ── */
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: auto; }
+    body {
+      background: #030303;
+      color: #fff;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* ── LOADING SCREEN ── */
+    #loading {
+      position: fixed;
+      inset: 0;
+      background: #030303;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      transition: opacity 0.8s ease;
+    }
+    #loading-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 48px;
+      color: #f59e0b;
+      letter-spacing: 0.3em;
+      font-weight: 400;
+      margin-bottom: 36px;
+    }
+    #loading-bar-wrap {
+      width: 200px;
+      height: 1px;
+      background: rgba(245,158,11,0.15);
+      overflow: hidden;
+      margin-bottom: 18px;
+    }
+    #loading-bar {
+      height: 100%;
+      width: 0%;
+      background: rgba(245,158,11,0.85);
+    }
+    #loading-label {
+      font-family: 'Inter', sans-serif;
+      font-size: 11px;
+      color: rgba(255,255,255,0.32);
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+    }
+
+    /* ── FIXED HEADER ── */
+    #header {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 48px;
+      z-index: 200;
+      background: transparent;
+    }
+    .hdr-logo {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 15px;
+      color: #f59e0b;
+      letter-spacing: 0.25em;
+      text-decoration: none;
+    }
+    .hdr-shop {
+      font-family: 'Inter', sans-serif;
+      font-size: 11px;
+      color: rgba(255,255,255,0.6);
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    /* ── SCROLL PROGRESS BAR ── */
+    #scroll-track {
+      position: fixed;
+      top: 0; right: 0;
+      width: 2px;
+      height: 100vh;
+      background: rgba(245,158,11,0.15);
+      z-index: 100;
+    }
+    #scroll-fill {
+      width: 100%;
+      height: 0%;
+      background: rgba(245,158,11,0.8);
+      will-change: height;
+    }
+
+    /* ── HERO ── */
+    #hero {
+      height: 800vh;
+      position: relative;
+    }
+    #canvas-wrap {
+      position: sticky;
+      top: 0;
+      width: 100%;
+      height: 100vh;
+      overflow: hidden;
+    }
+    #canvas-wrap::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 28vh;
+      background: linear-gradient(to bottom, transparent, #030303);
+      pointer-events: none;
+      z-index: 2;
+    }
+    #hero-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* ── OVERLAYS ── */
+    #ov-title {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding-top: 18vh;
+      pointer-events: none;
+      opacity: 0;
+      will-change: opacity;
+      z-index: 3;
+    }
+    #ov-title h1 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(56px, 8vw, 120px);
+      font-weight: 300;
+      letter-spacing: 0.3em;
+      color: rgba(245,158,11,0.9);
+      text-align: center;
+      text-shadow: 0 0 80px rgba(245,158,11,0.2);
+    }
+    #ov-tagline {
+      position: absolute;
+      bottom: 15%;
+      left: 8%;
+      pointer-events: none;
+      opacity: 0;
+      will-change: opacity;
+      z-index: 3;
+    }
+    #tagline-text {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: clamp(26px, 3.2vw, 42px);
+      color: rgba(255,255,255,0.85);
+      line-height: 1.45;
+    }
+    .tw {
+      display: inline-block;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.45s ease, transform 0.45s ease;
+      margin-right: 0.25em;
+    }
+    .tw.on {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ── NEW OVERLAYS ── */
+
+    /* Overlay 3: Six Ingredients — top right, 40% */
+    #ov-ingr {
+      position: absolute;
+      top: 15%;
+      right: 8%;
+      text-align: right;
+      pointer-events: none;
+      opacity: 0;
+      will-change: opacity;
+      z-index: 3;
+    }
+    #ingr-text {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: clamp(26px, 3.2vw, 42px);
+      color: rgba(245,158,11,0.85);
+      line-height: 1.55;
+    }
+    .iw {
+      display: inline-block;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.45s ease, transform 0.45s ease;
+    }
+    .iw.on { opacity: 1; transform: translateY(0); }
+
+    /* Overlay 4: Pour./Wait./Breathe — left center, 65% */
+    #ov-pour {
+      position: absolute;
+      top: 50%;
+      left: 8%;
+      transform: translateY(-50%);
+      pointer-events: none;
+      opacity: 0;
+      will-change: opacity;
+      z-index: 3;
+    }
+    .pw-word {
+      display: block;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(56px, 8vw, 82px);
+      font-weight: 300;
+      letter-spacing: 0.3em;
+      color: rgba(255,255,255,0.92);
+      line-height: 1.15;
+      opacity: 0;
+      transform: translateY(16px);
+      transition: opacity 0.55s ease, transform 0.55s ease;
+    }
+    .pw-word.on { opacity: 1; transform: translateY(0); }
+
+    /* Overlay 5: Three minutes — bottom left, 77% */
+    #ov-mins {
+      position: absolute;
+      bottom: 15%;
+      left: 8%;
+      pointer-events: none;
+      opacity: 0;
+      will-change: opacity;
+      z-index: 3;
+    }
+    #mins-text {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: clamp(26px, 3.2vw, 42px);
+      color: rgba(245,158,11,0.85);
+      line-height: 1.55;
+    }
+
+    /* Overlay 6: SEREN — bottom right, 89% */
+    #ov-seren {
+      position: absolute;
+      bottom: 15%;
+      right: 8%;
+      text-align: right;
+      pointer-events: none;
+      opacity: 0;
+      will-change: opacity;
+      z-index: 3;
+    }
+    #seren-text {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: clamp(26px, 3.2vw, 42px);
+      color: rgba(147,197,253,0.85);
+      line-height: 1.55;
+    }
+
+    /* ── PRODUCTS ── */
+    #products {
+      background: #030303;
+      padding: 140px 60px 160px;
+    }
+    #prod-head {
+      text-align: center;
+      margin-bottom: 80px;
+    }
+    #prod-head h2 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 56px;
+      font-weight: 300;
+      letter-spacing: 0.2em;
+      color: rgba(245,158,11,0.88);
+      margin-bottom: 14px;
+    }
+    #prod-head p {
+      font-family: 'Inter', sans-serif;
+      font-size: 11px;
+      color: rgba(255,255,255,0.28);
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+    }
+    #grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+    .card {
+      background: linear-gradient(160deg, #050510, #0a0a1a);
+      border: 1px solid rgba(245,158,11,0.08);
+      padding: 52px 40px 44px;
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+      transition:
+        transform 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+        box-shadow 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+        border-color 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      background: radial-gradient(ellipse at top left, rgba(245,158,11,0.07), transparent 60%);
+      transition: opacity 0.4s ease;
+    }
+    #grid .card:nth-child(1) { background: linear-gradient(160deg, #F3904F, #3B4371); }
+    #grid .card:nth-child(2) { background: linear-gradient(160deg, #4C1208, #8A2B2B); }
+    #grid .card:nth-child(3) { background: linear-gradient(160deg, #050510, #0a0a1a); }
+    .card-img-wrap {
+      position: relative;
+      margin: -52px -40px 36px;
+      height: 220px;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .card-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .card-img-wrap::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 80px;
+      background: linear-gradient(to bottom, transparent, #0a0a1a);
+      pointer-events: none;
+    }
+    #grid .card:nth-child(1) .card-img-wrap::after { background: linear-gradient(to bottom, transparent, #3B4371); }
+    #grid .card:nth-child(2) .card-img-wrap::after { background: linear-gradient(to bottom, transparent, #4C1208); }
+    .card:hover {
+      transform: translateY(-12px);
+      box-shadow:
+        0 32px 64px rgba(0,0,0,0.55),
+        0 0 0 1px rgba(245,158,11,0.28),
+        0 0 48px rgba(245,158,11,0.06);
+      border-color: rgba(245,158,11,0.28);
+    }
+    .card:hover::before { opacity: 1; }
+    .card-time {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 44px;
+      font-weight: 300;
+      letter-spacing: 0.12em;
+      margin-bottom: 8px;
+    }
+    .card-time.dawn  { color: #f59e0b; }
+    .card-time.dusk  { color: #f97316; }
+    .card-time.night { color: #ffffff; }
+    .card-blend {
+      font-family: 'Inter', sans-serif;
+      font-size: 9px;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.32);
+      margin-bottom: 24px;
+    }
+    .card-line {
+      width: 36px;
+      height: 1px;
+      background: rgba(245,158,11,0.22);
+      margin-bottom: 20px;
+    }
+    .card-ingredients {
+      font-family: 'Inter', sans-serif;
+      font-size: 12px;
+      color: rgba(255,255,255,0.42);
+      line-height: 2;
+    }
+    .card-cta {
+      margin-top: 40px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: 'Inter', sans-serif;
+      font-size: 9px;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: rgba(245,158,11,0.48);
+      transition: color 0.3s ease;
+    }
+    .card-cta .arr { transition: transform 0.35s ease; }
+    .card:hover .card-cta { color: rgba(245,158,11,0.9); }
+    .card:hover .card-cta .arr { transform: translateX(6px); }
+
+    /* ── NEWSLETTER ── */
+    #newsletter {
+      padding: 160px 60px 180px;
+      background:
+        linear-gradient(to bottom,
+          rgba(3,3,3,0.88) 0%,
+          rgba(3,3,3,0.60) 35%,
+          rgba(3,3,3,0.85) 65%,
+          rgba(3,3,3,0.95) 100%
+        ),
+        radial-gradient(ellipse at 50% 20%, rgba(22,13,4,1) 0%, rgba(3,3,3,1) 75%);
+      background-attachment: fixed;
+      text-align: center;
+    }
+    #newsletter h2 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 52px;
+      font-weight: 300;
+      color: #fff;
+      letter-spacing: 0.04em;
+      margin-bottom: 14px;
+    }
+    #newsletter p {
+      font-family: 'Inter', sans-serif;
+      font-size: 13px;
+      color: rgba(255,255,255,0.28);
+      letter-spacing: 0.14em;
+      margin-bottom: 54px;
+    }
+    #nl-form {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 24px;
+    }
+    #nl-input {
+      width: 320px;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid rgba(245,158,11,0.42);
+      padding: 10px 4px;
+      color: #fff;
+      font-family: 'Inter', sans-serif;
+      font-size: 13px;
+      letter-spacing: 0.12em;
+      text-align: center;
+      outline: none;
+      transition: border-color 0.3s ease;
+    }
+    #nl-input::placeholder { color: rgba(255,255,255,0.18); }
+    #nl-input:focus { border-bottom-color: rgba(245,158,11,0.9); }
+    #nl-btn {
+      background: transparent;
+      border: none;
+      color: rgba(245,158,11,0.78);
+      font-family: 'Inter', sans-serif;
+      font-size: 11px;
+      letter-spacing: 0.38em;
+      text-transform: uppercase;
+      cursor: pointer;
+      padding: 6px 2px;
+      position: relative;
+      transition: color 0.3s ease;
+    }
+    #nl-btn::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 1px;
+      background: rgba(245,158,11,0.78);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.35s ease, background-color 0.3s ease;
+    }
+    #nl-btn:hover { color: rgba(245,158,11,1); }
+    #nl-btn:hover::after {
+      transform: scaleX(1);
+      background: rgba(245,158,11,1);
+    }
+
+    /* ── FOOTER ── */
+    #footer {
+      border-top: 1px solid rgba(245,158,11,0.15);
+      padding: 36px 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #030303;
+    }
+    #footer-logo {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 18px;
+      color: #f59e0b;
+      letter-spacing: 0.15em;
+    }
+    #footer-copy {
+      font-family: 'Inter', sans-serif;
+      font-size: 11px;
+      color: rgba(255,255,255,0.25);
+      letter-spacing: 0.1em;
+      cursor: pointer;
+    }
+    #footer-copy:hover { text-decoration: underline; }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 768px) {
+      #grid { grid-template-columns: 1fr; max-width: 420px; }
+      #products { padding: 100px 24px 120px; }
+      #newsletter { padding: 100px 24px; }
+      #footer { padding: 28px 24px; }
+      #header { padding: 0 24px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- LOADING SCREEN -->
+<div id="loading">
+  <div id="loading-title">ASSAM TEA</div>
+  <div id="loading-bar-wrap"><div id="loading-bar"></div></div>
+  <div id="loading-label">Preparing your ritual</div>
+</div>
+
+<!-- FIXED HEADER -->
+<header id="header">
+  <a href="#" class="hdr-logo">ASSAM TEA</a>
+  <a href="#products" class="hdr-shop">Shop</a>
+</header>
+
+<!-- SCROLL PROGRESS BAR -->
+<div id="scroll-track"><div id="scroll-fill"></div></div>
+
+<!-- HERO SECTION -->
+<section id="hero">
+  <div id="canvas-wrap">
+    <canvas id="hero-canvas"></canvas>
+
+    <!-- Overlay 1: Title at 5% scroll -->
+    <div id="ov-title">
+      <h1>ASSAM TEA</h1>
+    </div>
+
+    <!-- Overlay 2: Tagline at 18% scroll -->
+    <div id="ov-tagline">
+      <div id="tagline-text"></div>
+    </div>
+
+    <!-- Overlay 3: Six Ingredients at 40% scroll — top right -->
+    <div id="ov-ingr">
+      <div id="ingr-text">
+        <span class="iw">Six</span>&nbsp;<span class="iw">Ingredients</span><br>
+        <span class="iw">Centuries</span>&nbsp;<span class="iw">of</span>&nbsp;<span class="iw">Craft</span>
+      </div>
+    </div>
+
+    <!-- Overlay 4: Pour./Wait./Breathe at 65% scroll — left center -->
+    <div id="ov-pour">
+      <div class="pw-word">Pour.</div>
+      <div class="pw-word">Wait.</div>
+      <div class="pw-word">Breathe</div>
+    </div>
+
+    <!-- Overlay 5: Three minutes at 77% scroll — bottom left -->
+    <div id="ov-mins">
+      <div id="mins-text">Three minutes<br>That is all it takes</div>
+    </div>
+
+    <!-- Overlay 6: SEREN at 89% scroll — bottom right -->
+    <div id="ov-seren">
+      <div id="seren-text">SEREN<br>Steeped in silence</div>
+    </div>
+  </div>
+</section>
+
+<!-- PRODUCTS SECTION -->
+<section id="products">
+  <div id="prod-head">
+    <h2>THE COLLECTION</h2>
+    <p>Crafted for each moment of your day</p>
+  </div>
+  <div id="grid">
+
+    <div class="card">
+      <div class="card-img-wrap"><img src="/dawn.product.png" alt="Dawn blend"></div>
+      <div class="card-time dawn">DAWN</div>
+      <div class="card-blend">Morning Clarity Blend</div>
+      <div class="card-line"></div>
+      <div class="card-ingredients">Tulsi, Rose, Cardamom.<br>Green tea.</div>
+      <div class="card-cta">Explore blend <span class="arr">→</span></div>
+    </div>
+
+    <div class="card">
+      <div class="card-img-wrap"><img src="/dusk.product.png" alt="Dusk blend"></div>
+      <div class="card-time dusk">DUSK</div>
+      <div class="card-blend">Evening Unwind Blend</div>
+      <div class="card-line"></div>
+      <div class="card-ingredients">Chamomile, Rose, Cardamom.<br>Black tea.</div>
+      <div class="card-cta">Explore blend <span class="arr">→</span></div>
+    </div>
+
+    <div class="card">
+      <div class="card-img-wrap"><img src="/night.product.png" alt="Night blend"></div>
+      <div class="card-time night">NIGHT</div>
+      <div class="card-blend">Deep Rest Blend</div>
+      <div class="card-line"></div>
+      <div class="card-ingredients">Ashwagandha, Rose, Lavender.<br>White tea.</div>
+      <div class="card-cta">Explore blend <span class="arr">→</span></div>
+    </div>
+
+  </div>
+</section>
+
+<!-- NEWSLETTER SECTION -->
+<section id="newsletter">
+  <h2>Join the ceremony.</h2>
+  <p>Be the first to know.&nbsp;&nbsp;No noise. Only ritual.</p>
+  <form id="nl-form" onsubmit="return false;">
+    <input type="email" id="nl-input" placeholder="your@email.com" autocomplete="email">
+    <button type="submit" id="nl-btn">BEGIN &rsaquo;</button>
+  </form>
+</section>
+
+<!-- FOOTER -->
+<footer id="footer">
+  <div id="footer-logo">ASSAM TEA</div>
+  <div id="footer-copy">&copy; 2026 Assam Tea</div>
+</footer>
+
+<!-- GSAP 3 + ScrollTrigger from CDN -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+
+<script>
+  gsap.registerPlugin(ScrollTrigger);
+
+  // ══════════════════════════════════════════════
+  // CONFIG
+  // ══════════════════════════════════════════════
+  const VIDEO_SRC    = '/tea-story-final.mp4';
+  const TOTAL_FRAMES = 200;
+
+  // ══════════════════════════════════════════════
+  // CANVAS SETUP
+  // ══════════════════════════════════════════════
+  const canvas = document.getElementById('hero-canvas');
+  const ctx    = canvas.getContext('2d');
+  const frames = [];
+
+  function resizeCanvas() {
+    canvas.width  = window.innerWidth;
+    canvas.height = window.innerHeight;
+    if (frames.length) drawFrame(getHeroProgress() * (frames.length - 1));
+  }
+  window.addEventListener('resize', resizeCanvas, { passive: true });
+  resizeCanvas();
+
+  function getHeroProgress() {
+    const hero = document.getElementById('hero');
+    const maxY = hero.offsetHeight - window.innerHeight;
+    return Math.min(Math.max(window.scrollY / maxY, 0), 1);
+  }
+
+  function drawFrame(index) {
+    const i  = Math.round(Math.min(Math.max(index, 0), frames.length - 1));
+    const bm = frames[i];
+    if (!bm) {
+      ctx.fillStyle = '#030303';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      return;
+    }
+    // Object-fit: cover
+    const sx = canvas.width  / bm.width;
+    const sy = canvas.height / bm.height;
+    const s  = Math.max(sx, sy);
+    const x  = (canvas.width  - bm.width  * s) / 2;
+    const y  = (canvas.height - bm.height * s) / 2;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(bm, x, y, bm.width * s, bm.height * s);
+  }
+
+  // ══════════════════════════════════════════════
+  // TAGLINE WORD SPANS
+  // ══════════════════════════════════════════════
+  const TAGLINE = [
+    ['A', 'SINGLE', 'BAG.'],
+    ['ANCIENT', 'WISDOM', 'INSIDE']
+  ];
+  const taglineEl  = document.getElementById('tagline-text');
+  const wordSpans  = [];
+
+  TAGLINE.forEach((line, li) => {
+    line.forEach((word, wi) => {
+      const span = document.createElement('span');
+      span.className   = 'tw';
+      span.textContent = word;
+      if (wi < line.length - 1) span.style.marginRight = '0.28em';
+      taglineEl.appendChild(span);
+      wordSpans.push(span);
+    });
+    if (li < TAGLINE.length - 1) {
+      taglineEl.appendChild(document.createElement('br'));
+    }
+  });
+
+  // Overlay 3 — inline word spans
+  const ingrSpans = Array.from(document.querySelectorAll('#ingr-text .iw'));
+  // Overlay 4 — stacked word blocks
+  const pourWords = Array.from(document.querySelectorAll('.pw-word'));
+
+  // ══════════════════════════════════════════════
+  // SCROLL HANDLER
+  // ══════════════════════════════════════════════
+  function clamp01(v) { return Math.min(Math.max(v, 0), 1); }
+  function invLerp(a, b, v) { return clamp01((v - a) / (b - a)); }
+
+  let rafPending = false;
+
+  function onScroll() {
+    if (!rafPending) {
+      rafPending = true;
+      requestAnimationFrame(tick);
+    }
+  }
+
+  function tick() {
+    rafPending = false;
+
+    // — Global scroll progress bar —
+    const totalH = document.documentElement.scrollHeight - window.innerHeight;
+    document.getElementById('scroll-fill').style.height =
+      (clamp01(window.scrollY / totalH) * 100) + '%';
+
+    // — Hero scroll progress (0 → 1) —
+    const hp = getHeroProgress();
+
+    // — Draw video frame —
+    if (frames.length) drawFrame(hp * (frames.length - 1));
+
+    // — Overlay 1: ASSAM TEA title — fade in at 4%, hold, fade out at 13% —
+    const titleEl = document.getElementById('ov-title');
+    let tAlpha = 0;
+    if      (hp >= 0.04 && hp < 0.07)  tAlpha = invLerp(0.04, 0.07, hp);
+    else if (hp >= 0.07 && hp < 0.13)  tAlpha = 1;
+    else if (hp >= 0.13 && hp < 0.17)  tAlpha = 1 - invLerp(0.13, 0.17, hp);
+    titleEl.style.opacity = tAlpha;
+
+    // — Overlay 2: Tagline — start at 16%, words fill by 36%, fade at 45% —
+    const tagEl = document.getElementById('ov-tagline');
+    if (hp < 0.16) {
+      tagEl.style.opacity = 0;
+      wordSpans.forEach(s => s.classList.remove('on'));
+    } else {
+      const fadeIn  = invLerp(0.16, 0.20, hp);
+      const fadeOut = hp > 0.45 ? 1 - invLerp(0.45, 0.56, hp) : 1;
+      tagEl.style.opacity = fadeIn * fadeOut;
+
+      const wordProg = invLerp(0.18, 0.36, hp);
+      const vis      = wordProg * wordSpans.length;
+      wordSpans.forEach((s, i) => {
+        if (i < vis) s.classList.add('on');
+        else         s.classList.remove('on');
+      });
+    }
+
+    // — Overlay 3: Six Ingredients (top right, 42%) — 40%→44% in, words 42%→56%, 57%→63% out —
+    const ingrEl = document.getElementById('ov-ingr');
+    if (hp < 0.40) {
+      ingrEl.style.opacity = 0;
+      ingrSpans.forEach(s => s.classList.remove('on'));
+    } else {
+      const fadeIn  = invLerp(0.40, 0.44, hp);
+      const fadeOut = hp > 0.57 ? 1 - invLerp(0.57, 0.63, hp) : 1;
+      ingrEl.style.opacity = fadeIn * fadeOut;
+      const prog = invLerp(0.42, 0.56, hp);
+      const vis  = prog * ingrSpans.length;
+      ingrSpans.forEach((s, i) => {
+        if (i < vis) s.classList.add('on');
+        else         s.classList.remove('on');
+      });
+    }
+
+    // — Overlay 4: Pour./Wait./Breathe (left center, 58%) — 56%→60% in, words 58%→68%, 67%→73% out —
+    const pourEl = document.getElementById('ov-pour');
+    if (hp < 0.56) {
+      pourEl.style.opacity = 0;
+      pourWords.forEach(w => w.classList.remove('on'));
+    } else {
+      const fadeIn  = invLerp(0.56, 0.60, hp);
+      const fadeOut = hp > 0.67 ? 1 - invLerp(0.67, 0.73, hp) : 1;
+      pourEl.style.opacity = fadeIn * fadeOut;
+      const prog = invLerp(0.58, 0.68, hp);
+      const vis  = prog * pourWords.length;
+      pourWords.forEach((w, i) => {
+        if (i < vis) w.classList.add('on');
+        else         w.classList.remove('on');
+      });
+    }
+
+    // — Overlay 5: Three minutes (bottom left, 70%) — 68%→72% in, hold, 79%→84% out —
+    const minsEl = document.getElementById('ov-mins');
+    let mAlpha = 0;
+    if      (hp >= 0.68 && hp < 0.72) mAlpha = invLerp(0.68, 0.72, hp);
+    else if (hp >= 0.72 && hp < 0.79) mAlpha = 1;
+    else if (hp >= 0.79 && hp < 0.84) mAlpha = 1 - invLerp(0.79, 0.84, hp);
+    minsEl.style.opacity = mAlpha;
+
+    // — Overlay 6: SEREN (bottom right, 85%) — 83%→87% in, hold, 95%→98% out —
+    const serenEl = document.getElementById('ov-seren');
+    let sAlpha = 0;
+    if      (hp >= 0.83 && hp < 0.87) sAlpha = invLerp(0.83, 0.87, hp);
+    else if (hp >= 0.87 && hp < 0.95) sAlpha = 1;
+    else if (hp >= 0.95)              sAlpha = 1 - invLerp(0.95, 0.98, hp);
+    serenEl.style.opacity = sAlpha;
+  }
+
+  window.addEventListener('scroll', onScroll, { passive: true });
+
+  // ══════════════════════════════════════════════
+  // FRAME EXTRACTION
+  // ══════════════════════════════════════════════
+  function extractFrames() {
+    return new Promise(resolve => {
+      const bar   = document.getElementById('loading-bar');
+      const video = document.createElement('video');
+      video.src         = VIDEO_SRC;
+      video.muted       = true;
+      video.playsInline = true;
+      video.preload     = 'auto';
+
+      const off    = document.createElement('canvas');
+      const offCtx = off.getContext('2d');
+
+      video.addEventListener('loadedmetadata', () => {
+        const vW = video.videoWidth  || 1280;
+        const vH = video.videoHeight || 720;
+        // Scale down to at most 1280px wide for memory efficiency
+        const scale = Math.min(1280 / vW, 1);
+        off.width  = Math.round(vW * scale);
+        off.height = Math.round(vH * scale);
+
+        let idx = 0;
+
+        const onSeeked = () => {
+          offCtx.drawImage(video, 0, 0, off.width, off.height);
+          createImageBitmap(off).then(bm => {
+            frames[idx] = bm;
+            idx++;
+            bar.style.width = ((idx / TOTAL_FRAMES) * 100) + '%';
+            if (idx < TOTAL_FRAMES) {
+              video.currentTime = (idx / (TOTAL_FRAMES - 1)) * video.duration;
+            } else {
+              video.removeEventListener('seeked', onSeeked);
+              resolve();
+            }
+          }).catch(() => {
+            idx++;
+            bar.style.width = ((idx / TOTAL_FRAMES) * 100) + '%';
+            if (idx < TOTAL_FRAMES) {
+              video.currentTime = (idx / (TOTAL_FRAMES - 1)) * video.duration;
+            } else {
+              video.removeEventListener('seeked', onSeeked);
+              resolve();
+            }
+          });
+        };
+
+        video.addEventListener('seeked', onSeeked);
+        video.currentTime = 0;
+      });
+
+      video.addEventListener('error', () => {
+        // Video missing or unreadable — graceful fallback
+        console.warn('Video not found, running without frame scrubbing.');
+        bar.style.width = '100%';
+        resolve();
+      });
+    });
+  }
+
+  // ══════════════════════════════════════════════
+  // GSAP SCROLL ANIMATIONS
+  // ══════════════════════════════════════════════
+  function initAnimations() {
+    // Products heading
+    gsap.from('#prod-head', {
+      opacity: 0, y: 50, duration: 1.1, ease: 'power3.out',
+      scrollTrigger: { trigger: '#prod-head', start: 'top 82%' }
+    });
+
+    // Cards stagger
+    gsap.from('.card', {
+      opacity: 0, y: 72, duration: 0.9, stagger: 0.14, ease: 'power3.out',
+      scrollTrigger: { trigger: '#grid', start: 'top 80%' }
+    });
+
+    // Newsletter
+    gsap.from('#newsletter h2', {
+      opacity: 0, y: 44, duration: 1.1, ease: 'power3.out',
+      scrollTrigger: { trigger: '#newsletter', start: 'top 78%' }
+    });
+    gsap.from(['#newsletter p', '#nl-form'], {
+      opacity: 0, y: 28, duration: 0.85, stagger: 0.18, ease: 'power3.out',
+      scrollTrigger: { trigger: '#newsletter', start: 'top 72%' }
+    });
+
+    // Footer brand
+    gsap.from('#footer-logo', {
+      opacity: 0, x: -24, duration: 0.9, ease: 'power3.out',
+      scrollTrigger: { trigger: '#footer', start: 'top 95%' }
+    });
+  }
+
+  // ══════════════════════════════════════════════
+  // INIT
+  // ══════════════════════════════════════════════
+  async function init() {
+    // Initial dark canvas
+    ctx.fillStyle = '#030303';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    await extractFrames();
+
+    if (frames.length) drawFrame(0);
+
+    // Fade out loading screen
+    const loading = document.getElementById('loading');
+    loading.style.opacity       = '0';
+    loading.style.pointerEvents = 'none';
+    setTimeout(() => {
+      loading.style.display = 'none';
+      initAnimations();
+    }, 850);
+
+    // Sync scroll state immediately
+    onScroll();
+  }
+
+  init();
+</script>
+</body>
+</html>
